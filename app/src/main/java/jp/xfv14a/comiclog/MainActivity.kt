@@ -116,7 +116,7 @@ private fun ComicLogApp() {
                             OutlinedTextField(publishedText, { publishedText = it.filter(Char::isDigit) }, Modifier.weight(1f),
                                 label = { Text("刊行最新巻") }, suffix = { Text("巻") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                             OutlinedTextField(ownedText, { ownedText = it.filter(Char::isDigit) }, Modifier.weight(1f),
-                                label = { Text("所持巻数") }, suffix = { Text("巻") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
+                                label = { Text("所持巻数（1巻から）") }, suffix = { Text("巻") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true)
                         }
                         OutlinedTextField(folderText, { folderText = it }, Modifier.fillMaxWidth(), label = { Text("フォルダ（カンマ区切り）") }, singleLine = true)
                         OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text("作品メモ（任意）") }, minLines = 1)
@@ -149,8 +149,18 @@ private fun ComicLogApp() {
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(r.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                Text("所持 ${r.purchases.count { p -> p.value != "未購入" }}巻 · 読了 ${r.readVolumes.size}巻" +
-                                    (r.publishedVolume?.let { " · 刊行 ${it}巻" } ?: ""), style = MaterialTheme.typography.bodySmall)
+                                val ownedCount = r.purchases.count { it.value != "未購入" }
+                                val publishedCount = r.publishedVolume
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        publishedCount?.let { "$ownedCount / $it巻" } ?: "$ownedCount巻 所持",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (publishedCount != null && ownedCount >= publishedCount) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    if (publishedCount != null && ownedCount >= publishedCount) Text("  ✓", color = MaterialTheme.colorScheme.primary)
+                                }
+                                Text("読了 ${r.readVolumes.size}巻", style = MaterialTheme.typography.bodySmall)
                                 if (r.folders.isNotEmpty()) Text("フォルダ: " + r.folders.joinToString(" / "), style = MaterialTheme.typography.bodySmall)
                                 if (r.wanted) Text("読みたい", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                                 if (r.isbn.isNotBlank()) Text("ISBN: " + r.isbn, style = MaterialTheme.typography.bodySmall)
