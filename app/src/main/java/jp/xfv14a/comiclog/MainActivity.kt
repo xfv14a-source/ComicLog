@@ -153,7 +153,7 @@ private fun ComicLogApp() {
                                 val publishedCount = r.publishedVolume
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        publishedCount?.let { "$ownedCount / $it巻" } ?: "$ownedCount巻 所持",
+                                        publishedCount?.let { "${ownedCount} / ${it}巻" } ?: "${ownedCount}巻 所持",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
                                         color = if (publishedCount != null && ownedCount >= publishedCount) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
